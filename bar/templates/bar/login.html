@@ -1,0 +1,21 @@
+{% extends "bar/base.html" %}
+{% block title %}LOGIN :: {{ BAR_NAME }}{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:460px;margin:40px auto;">
+  <div class="panel-head"><span class="dots"><i></i><i></i><i></i></span> SECURE TERMINAL — AUTH</div>
+  <pre class="big-ascii">  &gt; establishing connection to the bar...
+  &gt; patrons online: 3 (intoxicated)
+  &gt; awaiting credentials_</pre>
+  <form method="post" style="margin-top:14px;">
+    {% csrf_token %}
+    <label>Username</label>
+    <input type="text" name="username" class="grow" autofocus autocomplete="username" style="width:100%">
+    <label>Password</label>
+    <input type="password" name="password" class="grow" autocomplete="current-password" style="width:100%">
+    <div style="margin-top:16px;">
+      <button class="btn" type="submit">▸ JACK IN</button>
+    </div>
+    <p class="muted" style="margin-top:14px;font-size:11px;">default: admin / admin123</p>
+  </form>
+</div>
+{% endblock %}

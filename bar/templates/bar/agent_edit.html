@@ -1,0 +1,38 @@
+{% extends "bar/base.html" %}
+{% block title %}{% if agent %}EDIT{% else %}NEW{% endif %} AGENT :: {{ BAR_NAME }}{% endblock %}
+{% block content %}
+<div class="panel" style="max-width:760px;margin:0 auto;">
+  <div class="panel-head"><span class="dots"><i></i><i></i><i></i></span>
+    {% if agent %}EDIT — {{ agent.display_name }}{% else %}NEW BARFLY{% endif %}</div>
+  <form method="post">
+    {% csrf_token %}
+    {% if form.non_field_errors %}<div class="msg error">{{ form.non_field_errors }}</div>{% endif %}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:0 24px;">
+      <div>
+        <label>Display name</label>{{ form.display_name }}
+        <label>Slug (id)</label>{{ form.slug }}
+        <label>Archetype</label>{{ form.archetype }}
+        <label>Avatar</label>{{ form.avatar_key }}
+        <label>Accent color (hex)</label>{{ form.accent_color }}
+      </div>
+      <div>
+        <label>Voice profile (Edge-TTS)</label>{{ form.voice_profile }}
+        <label>Voice rate</label>{{ form.voice_rate }}
+        <label>Voice pitch</label>{{ form.voice_pitch }}
+        <label>Base slur level (0-10)</label>{{ form.base_slur_level }}
+        <label>Allowed tools</label>{{ form.allowed_tools_csv }}
+        <span class="muted" style="font-size:10px;">{{ form.allowed_tools_csv.help_text }}</span>
+      </div>
+    </div>
+    <label>Persona prompt</label>{{ form.persona_prompt }}
+    <div style="display:flex;gap:16px;margin-top:10px;">
+      <span><label style="display:inline">Order</label> {{ form.order }}</span>
+      <span><label style="display:inline">Active</label> {{ form.is_active }}</span>
+    </div>
+    <div class="controls" style="margin-top:18px;">
+      <button class="btn" type="submit">▸ SAVE</button>
+      <a class="btn amber" href="{% url 'bar:agent_studio' %}">CANCEL</a>
+    </div>
+  </form>
+</div>
+{% endblock %}

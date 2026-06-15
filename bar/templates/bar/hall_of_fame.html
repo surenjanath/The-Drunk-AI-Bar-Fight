@@ -1,0 +1,60 @@
+{% extends "bar/base.html" %}
+{% block title %}HALL OF FAME :: {{ BAR_NAME }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head"><span class="dots"><i></i><i></i><i></i></span> 🏆 TRANSCRIPT HALL OF FAME</div>
+  <table>
+    <tr><th>#</th><th>Title</th><th>Topic</th><th>Votes</th><th></th></tr>
+    {% for d in debates %}
+    <tr>
+      <td class="muted">{{ d.id }}</td>
+      <td>{{ d.hall_title|default:d.topic }}</td>
+      <td class="muted">{{ d.topic|truncatechars:40 }}</td>
+      <td><span id="votes-{{ d.id }}">{{ d.votes }}</span></td>
+      <td>
+        <a href="{% url 'bar:replay' d.id %}">▸ replay</a>
+        &nbsp;<button class="btn amber" style="padding:2px 8px;" onclick="vote({{ d.id }})">▲ vote</button>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="5" class="muted">No inductees yet. Finish a brawl and induct it below.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+
+{% if recent %}
+<div class="panel">
+  <div class="panel-head"><span class="dots"><i></i><i></i><i></i></span> RECENT BRAWLS</div>
+  <table>
+    <tr><th>#</th><th>Topic</th><th>AI</th><th>When</th><th></th></tr>
+    {% for d in recent %}
+    <tr>
+      <td class="muted">{{ d.id }}</td>
+      <td>{{ d.topic|truncatechars:50 }}</td>
+      <td class="muted">{% if d.used_ai %}live AI{% else %}—{% endif %}</td>
+      <td class="muted">{{ d.created_at|date:"M d H:i" }}</td>
+      <td>
+        <a href="{% url 'bar:replay' d.id %}">▸ replay</a>
+        {% if user.is_authenticated and not d.in_hall_of_fame %}
+        <form method="post" action="{% url 'bar:hall_save' d.id %}" style="display:inline">
+          {% csrf_token %}<button class="btn" style="padding:2px 8px;">★ induct</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+<script>
+  function csrf(){var m=document.cookie.match(/csrftoken=([^;]+)/);return m?m[1]:"";}
+  function vote(id){
+    fetch("/hall/"+id+"/vote/", {method:"POST", headers:{"X-CSRFToken":csrf()}})
+      .then(function(r){return r.json();})
+      .then(function(d){document.getElementById("votes-"+id).textContent=d.votes;});
+  }
+</script>
+{% endblock %}

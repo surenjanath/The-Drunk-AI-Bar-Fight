@@ -1,0 +1,60 @@
+{% extends "bar/base.html" %}
+{% block content %}
+<div class="panel center">
+  <pre class="big-ascii">
+  ____  ____  _   _ _   _ _  __     _    ___   ____    _    ____
+ |  _ \|  _ \| | | | \ | | |/ /    / \  |_ _| | __ )  / \  |  _ \
+ | | | | |_) | | | |  \| | ' /    / _ \  | |  |  _ \ / _ \ | |_) |
+ | |_| |  _ <| |_| | |\  | . \   / ___ \ | |  | |_) / ___ \|  _ <
+ |____/|_| \_\\___/|_| \_|_|\_\ /_/   \_\___| |____/_/   \_\_| \_\
+                     B A R   F I G H T   ::   ascii terminal edition
+  </pre>
+  <p class="muted">{{ BAR_TAGLINE }}</p>
+  <div class="controls center" style="justify-content:center;margin-top:14px;">
+    <a class="btn" href="{% url 'bar:terminal' %}">ENTER THE BAR ▸</a>
+    <a class="btn amber" href="{% url 'bar:hall_of_fame' %}">HALL OF FAME</a>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head"><span class="dots"><i></i><i></i><i></i></span> TONIGHT'S ROSTER</div>
+  <div class="stage">
+    {% for a in roster %}
+    <div class="fighter">
+      <div class="name" style="color:{{ a.accent_color }}">{{ a.display_name }}</div>
+      <pre data-rest="{{ a.avatar_key }}"></pre>
+      <div class="meter-label">DRUNK {{ a.base_slur_level }}/10 · {{ a.get_archetype_display }}</div>
+    </div>
+    {% empty %}
+    <p class="muted">No agents yet. Log in and head to the Agent Studio.</p>
+    {% endfor %}
+  </div>
+</div>
+
+{% if hall %}
+<div class="panel">
+  <div class="panel-head"><span class="dots"><i></i><i></i><i></i></span> HALL OF FAME</div>
+  <table>
+    <tr><th>#</th><th>Title</th><th>Votes</th><th></th></tr>
+    {% for d in hall %}
+    <tr>
+      <td class="muted">{{ d.id }}</td>
+      <td>{{ d.hall_title|default:d.topic }}</td>
+      <td>{{ d.votes }}</td>
+      <td><a href="{% url 'bar:replay' d.id %}">▸ replay</a></td>
+    </tr>
+    {% endfor %}
+  </table>
+</div>
+{% endif %}
+{% endblock %}
+
+{% block scripts %}
+{% load static %}
+<script src="{% static 'bar/js/ascii.js' %}"></script>
+<script>
+  document.querySelectorAll("pre[data-rest]").forEach(function (pre) {
+    pre.textContent = window.BarAscii.poseFor(pre.dataset.rest, "idle", 0).join("\n");
+  });
+</script>
+{% endblock %}

@@ -1,0 +1,33 @@
+{% extends "bar/base.html" %}
+{% block title %}AGENT STUDIO :: {{ BAR_NAME }}{% endblock %}
+{% block content %}
+<div class="panel">
+  <div class="panel-head">
+    <span class="dots"><i></i><i></i><i></i></span> AGENT STUDIO
+    <a class="btn" style="margin-left:auto;" href="{% url 'bar:agent_new' %}">+ NEW BARFLY</a>
+  </div>
+  <table>
+    <tr><th>Order</th><th>Name</th><th>Archetype</th><th>Voice</th><th>Slur</th><th>Tools</th><th>Active</th><th></th></tr>
+    {% for a in agents %}
+    <tr>
+      <td class="muted">{{ a.order }}</td>
+      <td style="color:{{ a.accent_color }}">{{ a.display_name }}</td>
+      <td>{{ a.get_archetype_display }}</td>
+      <td class="muted">{{ a.voice_profile }}</td>
+      <td>{{ a.base_slur_level }}/10</td>
+      <td class="muted">{{ a.tool_list|join:", "|default:"—" }}</td>
+      <td>{% if a.is_active %}✓{% else %}—{% endif %}</td>
+      <td>
+        <a href="{% url 'bar:agent_edit' a.pk %}">edit</a>
+        <form method="post" action="{% url 'bar:agent_delete' a.pk %}" style="display:inline"
+              onsubmit="return confirm('Throw {{ a.display_name }} out of the bar?');">
+          {% csrf_token %}<button class="btn danger" style="padding:2px 8px;">×</button>
+        </form>
+      </td>
+    </tr>
+    {% empty %}
+    <tr><td colspan="8" class="muted">Empty roster. Add a barfly to start a fight.</td></tr>
+    {% endfor %}
+  </table>
+</div>
+{% endblock %}

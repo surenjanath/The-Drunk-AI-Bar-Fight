@@ -1,0 +1,117 @@
+{% extends "bar/base.html" %}
+{% load static %}
+{% block title %}THE BAR :: {{ BAR_NAME }}{% endblock %}
+{% block content %}
+
+<div class="panel">
+  <div class="panel-head">
+    <span class="dots"><i></i><i></i><i></i></span>
+    THE BAR — LIVE STAGE
+    <span style="margin-left:auto;display:flex;gap:8px;">
+      <button type="button" id="comfortBtn" class="chip chip-btn" title="Reduce scanlines">
+        <span class="led"></span>CRT
+      </button>
+      <button type="button" id="musicBtn" class="chip chip-btn on" title="Bar ambience">
+        <span class="led"></span>♫ BAR
+      </button>
+      <span id="ollamaChip" class="chip off"><span class="led"></span>OLLAMA …</span>
+      <span class="chip {% if TTS_ENABLED %}on{% else %}off{% endif %}"><span class="led"></span>TTS</span>
+      <span id="streamStatus" class="chip off"><span class="led"></span>IDLE</span>
+    </span>
+  </div>
+
+  <div class="topic-lock" id="topicLock" hidden>
+    <span class="topic-lock-label">TONIGHT'S FIGHT</span>
+    <span class="topic-lock-text" id="topicAnchorText"></span>
+    <span class="topic-opener" id="topicOpener" hidden></span>
+  </div>
+
+  <div class="controls" style="margin-bottom:8px;">
+    <input type="text" id="topic" class="grow" value="{{ default_topic }}"
+           placeholder="Topic of the night…">
+    <button class="btn" id="startBtn">▸ START THE BRAWL</button>
+    <button class="btn danger" id="stopBtn" disabled>■ STOP</button>
+  </div>
+
+  <div class="chips" id="chips">
+    <span class="chip-topic chip-dice" data-dice="1">🎲 AI TOPIC</span>
+    {% for t in topic_chips %}
+      <span class="chip-topic" data-topic="{{ t }}">{{ t }}</span>
+    {% endfor %}
+  </div>
+
+  <div class="fight-hud">
+    <div class="tension-wrap">
+      <span>TENSION</span>
+      <span class="tension"><i id="tensionBar"></i></span>
+      <span class="tension-val" id="tensionVal">0%</span>
+    </div>
+    <div class="beat-hud">
+      <span class="beat-label" id="beatLabel">STANDBY</span>
+      <span class="round-label" id="roundLabel">ROUND —</span>
+    </div>
+    <div class="simmer" id="simmerIndicator" hidden>the bar simmers…</div>
+  </div>
+
+  <div class="stage" id="stage">
+    {% for a in roster %}
+    <div class="fighter" data-speaker="{{ a.speaker_id }}" data-avatar="{{ a.avatar_key }}"
+         data-name="{{ a.display_name }}" data-base-slur="{{ a.base_slur_level }}"
+         data-accent="{{ a.accent_color }}">
+      <div class="bubble" data-bubble></div>
+      <div class="name" style="color:{{ a.accent_color }}">{{ a.display_name }}</div>
+      <pre></pre>
+      <div class="action" data-action></div>
+      <div class="meter-label">DRUNK <span class="drunk-val">{{ a.base_slur_level }}/10</span></div>
+      <div class="meter"><i style="width:{% widthratio a.base_slur_level 10 100 %}%"></i></div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <div class="verdict" id="verdict">
+    <div class="vhead">🏁 LAST CALL — THE VERDICT</div>
+    <div class="vwinner" id="verdictWinner"></div>
+    <div class="vtext" id="verdictText"></div>
+    <div class="vstats" id="verdictStats"></div>
+  </div>
+</div>
+
+<div class="panel">
+  <div class="panel-head">
+    <span class="dots"><i></i><i></i><i></i></span>
+    DIALOGUE CRAWL
+    <button type="button" class="btn small" id="jumpBtn" style="margin-left:auto;">↓ LATEST</button>
+    <button type="button" class="btn small" id="copyBtn">⎘ COPY</button>
+  </div>
+  <div class="crawl" id="crawl"></div>
+  <div class="controls" style="margin-top:12px;">
+    <input type="text" id="audienceInput" class="grow"
+           placeholder="Shout something at them (audience participation)…">
+    <button class="btn amber" id="audienceBtn">▸ HECKLE</button>
+  </div>
+</div>
+
+{% endblock %}
+
+{% block scripts %}
+<script src="{% static 'bar/js/ascii.js' %}"></script>
+<script src="{% static 'bar/js/bar_ambience.js' %}"></script>
+<script>
+  window.BAR_CFG = {
+    startUrl: "{% url 'bar:start_debate' %}",
+    streamUrlBase: "{{ request.scheme }}://{{ request.get_host }}/bar/stream/",
+    audienceUrlBase: "{{ request.scheme }}://{{ request.get_host }}/bar/audience/",
+    stopUrlBase: "{{ request.scheme }}://{{ request.get_host }}/bar/stop/",
+    randomTopicUrl: "{% url 'bar:random_topic' %}",
+    ollamaTestUrl: "{% url 'bar:test_ollama' %}",
+  };
+</script>
+<script src="{% static 'bar/js/terminal.js' %}"></script>
+{% if replay_debate %}
+<script>
+  fetch("{% url 'bar:replay_data' replay_debate.id %}")
+    .then(function (r) { return r.json(); })
+    .then(function (d) { window.BarTerminal.replay(d.turns, d.topic, d.winner, d.verdict); });
+</script>
+{% endif %}
+{% endblock %}

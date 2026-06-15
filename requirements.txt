@@ -1,0 +1,15 @@
+Django>=4.2,<5
+python-dotenv>=1.0
+requests>=2.28
+
+# Text-to-speech (audio pipeline)
+edge-tts>=6.1
+
+# AI orchestration — optional, app runs in demo mode without these
+# Install to enable the live CrewAI + Ollama courtroom (bar) brawl.
+crewai>=0.80
+crewai-tools>=0.14
+
+# Production server (optional)
+gunicorn
+whitenoise>=6.0
